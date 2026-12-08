@@ -1,0 +1,1640 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revolución solar</title>
+<style>
+:root{--fondo:#faf8f4;--texto:#1f1d1a;--linea:#d9d3c7;--acento:#6b4f2a;--suave:#f1ece3;--sombra:rgba(0,0,0,.25);--astro:#2b2a28;--signo:#2f5d8a;--aspecto:#9b2c2c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fondo:#1b1a18;--texto:#ece7de;--linea:#3d3a34;--acento:#d8b98a;--suave:#252320;--sombra:rgba(0,0,0,.6);--astro:#0d0d0c;--signo:#5b8fc4;--aspecto:#d86a6a}}
+:root[data-theme="dark"]{--fondo:#1b1a18;--texto:#ece7de;--linea:#3d3a34;--acento:#d8b98a;--suave:#252320;--sombra:rgba(0,0,0,.6);--astro:#0d0d0c;--signo:#5b8fc4;--aspecto:#d86a6a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--fondo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--suave);border:1px solid var(--linea);border-radius:8px;padding:8px 10px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.primario{background:var(--acento);color:var(--fondo);border-color:var(--acento)}
+button.on{outline:2px solid var(--acento)}
+input,select{padding:8px;border-radius:8px;border:1px solid var(--linea);background:var(--suave);color:var(--texto);max-width:100%;min-width:0}
+[hidden]{display:none !important}
+
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+
+/* barra de arriba: una sola fila de íconos */
+#arriba{flex:none;display:flex;align-items:center;gap:3px;padding:4px 6px;border-bottom:1px solid var(--linea);min-height:44px;overflow:hidden}
+#btn-asc{flex:none;background:#000;color:#fff;border-color:#000;font-weight:600;font-size:13px;padding:6px 8px;white-space:nowrap}
+#btn-casa{flex:none;background:#2f5d8a;color:#fff;border-color:#2f5d8a;font-weight:600;font-size:13px;padding:6px 8px;white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+#arriba .ico{flex:none;font-size:17px;line-height:1;padding:6px 5px;border:none;background:transparent}
+#arriba .ico.on{background:var(--suave);outline:1px solid var(--acento)}
+#arriba .espacio{flex:1}
+#estado{font-size:10px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}
+
+/* área principal */
+#cuerpo{flex:1;min-height:0;display:flex;flex-direction:column}
+#vista-informe{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px}
+#informe{flex:1;min-height:0;width:100%;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fondo);border:none;outline:none;padding:4px 2px;resize:none}
+#lupa-vista{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:4px 2px}
+.marca{display:inline;padding:0 2px;margin:0;border:none;border-bottom:2px dotted var(--acento);border-radius:0;background:transparent;font:inherit;color:var(--acento);cursor:pointer}
+
+/* lista de casas: fila con casa y signo */
+.casa-fila{display:flex;gap:6px;margin:6px 0}
+.casa-fila .c-casa{flex:1;text-align:left}
+.casa-fila > button:last-child{flex:none;min-width:110px;text-align:center;font-size:14px}
+
+/* taller (+) */
+#vista-taller{flex:1;min-height:0;overflow-y:auto;padding:10px 12px}
+#chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.chip{padding:10px 4px;font-size:15px;font-weight:600;border:none;border-radius:10px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.c-astro{background:var(--astro)}
+.chip.c-signo{background:var(--signo)}
+.chip.c-aspecto{background:var(--aspecto)}
+.chip:disabled{opacity:.35}
+#ubicacion{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:4px 0 10px}
+.bloque{margin:10px 0}
+.titulo{font-size:15px;font-weight:700;margin:0 0 4px;padding:6px 8px;border-radius:8px;color:#fff}
+.titulo.c-signo{background:var(--signo)}
+.titulo.c-aspecto{background:var(--aspecto)}
+.bloque textarea{display:block;width:100%;min-height:150px;font-size:16px;line-height:1.5;color:var(--texto);background:var(--fondo);border:1px solid var(--linea);border-radius:8px;padding:8px;resize:vertical}
+
+/* barra de abajo: solo + */
+#barra{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:var(--fondo)}
+#btn-menu{font-size:22px;line-height:1;padding:4px 14px;border:none;background:transparent}
+#btn-mas{width:56px;font-size:22px;font-weight:700;padding:4px 2px}
+.sexo-wrap{flex:1;display:flex;gap:2px;margin:0 4px;min-width:0}
+.sexo{flex:1;min-width:0;font-size:14px;padding:8px 4px}
+.disq{flex:none;font-size:14px;padding:8px 6px}
+.sexo.on{background:var(--acento);color:var(--fondo);border-color:var(--acento)}
+
+/* paneles que suben desde abajo */
+#velo{position:fixed;inset:0;background:var(--sombra);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+#velo.abierto{opacity:1;pointer-events:auto}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:82dvh;overflow-y:auto;overflow-x:hidden;background:var(--fondo);border-top:1px solid var(--linea);border-radius:16px 16px 0 0;padding:12px 16px calc(24px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 -6px 24px var(--sombra)}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;position:sticky;top:-12px;background:var(--fondo);padding:4px 0 8px}
+.panel-top strong{font-size:17px;color:var(--acento)}
+#panel-cuerpo > button{display:block;width:100%;margin:6px 0;text-align:left}
+.grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.col{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.fila input{flex:1 1 120px}
+.nota{font-size:13px;opacity:.75;margin:6px 0;white-space:pre-line}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;max-width:88vw;background:var(--texto);color:var(--fondo);padding:8px 12px;border-radius:8px;font-size:14px;z-index:12;box-shadow:0 2px 10px var(--sombra)}
+
+#vista-documento{flex:1;min-height:0;overflow-y:auto;padding:10px 12px}
+#doc-cargar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#doc-cargar button{flex:1 1 40%}
+#doc-estado{font-size:13px;opacity:.75;width:100%}
+.doc-h{font-size:15px;font-weight:700;color:var(--acento);margin:12px 0 4px}
+.doc-t{display:block;width:100%;min-height:110px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fondo);border:1px solid var(--linea);border-radius:8px;padding:8px;resize:vertical}
+#impresion{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  #app,#velo,#panel,#archivo{display:none !important}
+  #impresion{display:block;color:#000;font:12pt Georgia,serif}
+  #impresion h1{font-size:18pt;margin:0 0 10pt}
+  #impresion h2{font-size:13pt;margin:14pt 0 4pt;page-break-after:avoid}
+  #impresion .texto{white-space:pre-wrap;line-height:1.5}
+}
+
+#btn-lapiz{flex:none;width:46px;font-size:20px;padding:4px 2px;background:var(--suave)}
+#astros-casa{flex:none;max-height:32vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-top:1px dashed var(--linea);margin-top:6px;padding-top:6px}
+.astros-casa{white-space:pre-wrap;word-break:break-word;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-top:1px dashed var(--linea);margin-top:6px;padding-top:6px}
+.doc-marcas{white-space:pre-wrap;word-break:break-word;min-height:110px}
+.doc-h .ver-casa{float:right;font-size:18px;padding:0 8px;background:transparent;border:none}
+#casa-full{position:fixed;inset:0;z-index:10;background:var(--fondo);display:flex;flex-direction:column;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+#casa-full[hidden]{display:none !important}
+.cf-top{flex:none;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cf-top strong{flex:1;font-size:17px;color:var(--acento);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-top button{flex:none;padding:6px 10px}
+.cf-top button.on{outline:2px solid var(--acento)}
+#cf-cuerpo{flex:1;min-height:0;overflow-y:auto}
+#cf-cuerpo .doc-t{min-height:40vh}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta name="theme-color" content="#f5c518">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<div id="app">
+  <header id="arriba">
+    <button id="btn-asc" aria-label="Planilla por ascendente">Sin planilla</button>
+    <button id="btn-casa" aria-label="Elegir casa">Casa 1</button>
+    <span class="espacio"></span>
+    <button class="ico" id="btn-corr" aria-label="Herramientas">🛠</button>
+    <button class="ico" id="btn-lupa" aria-label="Marcar palabras">🔍</button>
+    <button class="ico" id="btn-undo" aria-label="Deshacer">↶</button>
+    <button class="ico" id="btn-guardar" aria-label="Guardar en archivo">💾</button>
+    <span id="estado"></span>
+  </header>
+
+  <main id="cuerpo">
+    <section id="vista-informe">
+      <textarea id="informe" placeholder="Escribí el informe de la casa..."></textarea>
+      <div id="lupa-vista" hidden></div>
+      <div id="astros-casa" class="astros-casa" hidden></div>
+    </section>
+    <section id="vista-taller" hidden>
+      <div id="chips"></div>
+      <div id="ubicacion"></div>
+      <div id="bloque-casa"></div>
+      <div id="bloque-signo"></div>
+      <div id="bloque-aspecto"></div>
+    </section>
+    <section id="vista-documento" hidden>
+      <div id="doc-cargar"><button id="doc-m">Cargar masculino</button><button id="doc-f">Cargar femenino</button><span id="doc-estado"></span></div>
+      <div id="doc-casas"></div>
+    </section>
+  </main>
+
+  <nav id="barra">
+    <button id="btn-menu" aria-label="Menú">☰</button>
+    <div class="sexo-wrap"><button id="btn-masc" class="sexo">Masculino</button><button id="save-masc" class="disq" aria-label="Guardar masculino">💾</button></div>
+    <div class="sexo-wrap"><button id="btn-fem" class="sexo">Femenino</button><button id="save-fem" class="disq" aria-label="Guardar femenino">💾</button></div>
+    <button id="btn-lapiz" aria-label="Editar sinónimos">✏</button>
+    <button id="btn-mas" aria-label="Taller">+</button>
+  </nav>
+</div>
+
+<div id="aviso" hidden></div>
+<section id="casa-full" hidden>
+  <div class="cf-top"><strong id="cf-titulo"></strong><button id="cf-lupa" aria-label="Marcar palabras">🔍</button><button id="cf-cerrar" aria-label="Cerrar casa">✕</button></div>
+  <div id="cf-cuerpo"></div>
+</section>
+<div id="velo"></div>
+<section id="panel" hidden>
+  <div class="panel-top">
+    <strong id="panel-titulo"></strong>
+    <button id="panel-cerrar">Cerrar</button>
+  </div>
+  <div id="panel-cuerpo"></div>
+</section>
+<input type="file" id="archivo" accept="application/json,.json" hidden>
+<div id="impresion"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const KEY = 'rd_v2';
+  const KEY_BASE = 'rd_base';
+  const DRIVE_CLIENT_ID = '740865273870-omuq3skj9ae8e2vmidlqv8g6bml2n8j2.apps.googleusercontent.com';
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const DRIVE_CARPETA = 'RS_temp';
+  const DRIVE_BASE = 'rstemp_base.json';
+  const ASTROS_FILE = 'rstemp_astros.json';
+  const KEY_ASTROS = 'rd_astros';
+  let driveToken = null;      // solo en memoria: se pide de nuevo al abrir la app
+  let driveClient = null;
+  let driveCarpetaId = null;
+  let driveDespues = null;
+  let baseOk = false;
+  // Datos de referencia: se llenan al cargar el archivo base (.json)
+  let PRELOAD_BASES = {}, RETRO_TEXTS = {}, RETRO_HOUSE_TEXTS = {}, RETRO_VENUS_SIGNOS_1 = {}, RETRO_VENUS_SIGNOS_2 = {};
+  let RETRO_VENUS_CASAS_1 = {}, RETRO_VENUS_CASAS_2 = {}, PLANETAS_CASAS = {}, PLANETAS_SIGNOS = {}, ASPECTOS = {};
+  const SIGNS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis'];
+  const HOUSES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+  const ASTROS = ['Sol', 'Luna', 'Mercurio', 'Venus', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Neptuno', 'Plutón', 'Vesta', 'Ceres', 'Palas', 'Higía'];
+  const ASTROS_ASPECTO = ['Sol', 'Luna', 'Mercurio', 'Venus', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Neptuno', 'Plutón'];
+  const STOP = new Set(['de', 'la', 'el', 'en', 'y', 'a', 'o', 'que', 'los', 'las', 'del', 'se', 'su', 'sus', 'con', 'por', 'para', 'un', 'una', 'al', 'lo', 'es', 'son', 'como', 'más', 'pero', 'sin', 'sobre', 'entre', 'esta', 'este', 'muy', 'también', 'ya', 'no', 'si', 'le', 'les', 'me', 'mi', 'ni', 'o', 'u']);
+  const DICT_INICIAL = [
+    { key: 'equilibrio', opts: ['estabilidad', 'armonía', 'punto medio'] },
+    { key: 'vale la pena', opts: ['es importante', 'destacar', 'deberías considerar'] }
+  ];
+  let VENUS_SIGNOS = {};
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const anadir = (a, b) => (a && a.trim()) ? a.replace(/\s+$/, '') + '\n\n' + b : b;
+  const ajustarMayus = (orig, rep) => {
+    const c = orig.charAt(0);
+    return (c !== c.toLowerCase() && c === c.toUpperCase()) ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
+  };
+
+  // Estado guardado en la app:
+  //  asc: ascendente (planilla). casas: informe de cada casa (lo que se arma).
+  //  colocados: en qué casa está cada astro. textos: lo guardado en el taller (signo y aspecto, generales).
+  //  dict: registro de sinónimos.
+  let st = { asc: null, copias: { m: null, f: null }, sexo: 'm', planillas: {}, astros: {}, textos: {}, dict: JSON.parse(JSON.stringify(DICT_INICIAL)), ultima: '1' };
+  st.copias.m = nuevaCopia();
+  st.copias.f = nuevaCopia();
+  st.documento = nuevoDocumento();
+
+  function nuevaCopia() {
+    const casas = {};
+    HOUSES.forEach(k => { casas[k] = ''; });
+    return { casas, cuspides: {}, colocados: {}, taller: {} };
+  }
+
+  function cur() {
+    const c = st.copias[st.sexo];
+    if (!c.colocados || typeof c.colocados !== 'object') c.colocados = {};
+    if (!c.taller || typeof c.taller !== 'object') c.taller = {};
+    return c;
+  }
+
+  // lee las copias de un archivo; si es un archivo viejo, las dos copias arrancan iguales
+  function leerCopias(d) {
+    const origen = (d.copias && typeof d.copias === 'object') ? d.copias : null;
+    ['m', 'f'].forEach(x => {
+      const c = origen ? origen[x] : d;
+      const casas = nuevaCopia().casas;
+      if (c && c.casas && typeof c.casas === 'object') {
+        HOUSES.forEach(k => { casas[k] = typeof c.casas[k] === 'string' ? c.casas[k] : ''; });
+      }
+      st.copias[x] = {
+        casas,
+        cuspides: (c && c.cuspides && typeof c.cuspides === 'object') ? Object.assign({}, c.cuspides) : {},
+        colocados: normalizarColocados((c && c.colocados) || d.colocados || {}),
+        taller: (c && c.taller && typeof c.taller === 'object') ? JSON.parse(JSON.stringify(c.taller)) : {}
+      };
+    });
+  }
+
+  let casa = '1';                 // casa que está abierta
+  let modo = 'informe';           // 'informe' | 'taller'
+  let lupaOn = false;
+  let tal = { astro: null, signo: null, aspecto: null };  // selección del taller (no se guarda)
+  const pila = [];
+  let ultimoId = null;
+  let ultimoMomento = 0;
+
+  function cargar() {
+    try {
+      const b = JSON.parse(localStorage.getItem(KEY_BASE) || 'null');
+      if (b) cargarBase(b);
+    } catch (e) { /* sin base guardada */ }
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && typeof d === 'object') {
+        st.asc = d.asc || null;
+        leerCopias(d);
+        st.sexo = d.sexo === 'f' ? 'f' : 'm';
+        st.documento = normalizarDocumento(d.documento);
+        if (HOUSES.includes(d.ultima)) st.ultima = d.ultima;
+      }
+    } catch (e) { /* sin almacenamiento */ }
+    try {
+      const a = JSON.parse(localStorage.getItem(KEY_ASTROS) || 'null');
+      if (a && typeof a === 'object') st.astros = a;
+    } catch (e) { /* sin textos de astros guardados */ }
+    casa = st.ultima;
+  }
+
+  // compatibilidad con la versión anterior (lista de {astro, casa})
+  function normalizarColocados(c) {
+    if (Array.isArray(c)) {
+      const m = {};
+      c.forEach(p => { if (p && p.astro) m[p.astro] = p.casa; });
+      return m;
+    }
+    return (c && typeof c === 'object') ? c : {};
+  }
+
+  function guardarTodo() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        asc: st.asc, copias: st.copias, sexo: st.sexo, ultima: st.ultima, documento: st.documento
+      }));
+    } catch (e) { /* sin almacenamiento */ }
+    try { localStorage.setItem(KEY_ASTROS, JSON.stringify(st.astros)); } catch (e) { /* sin almacenamiento */ }
+    guardarBaseCache();
+  }
+
+  /* ---------- base (planillas, taller, sinónimos y referencias) ---------- */
+
+  function baseObj() {
+    return {
+      tipo: 'base', version: 1,
+      referencia: { PRELOAD_BASES, RETRO_TEXTS, RETRO_HOUSE_TEXTS, RETRO_VENUS_SIGNOS_1, RETRO_VENUS_SIGNOS_2,
+        RETRO_VENUS_CASAS_1, RETRO_VENUS_CASAS_2, PLANETAS_CASAS, PLANETAS_SIGNOS, ASPECTOS },
+      planillas: st.planillas, textos: st.textos, dict: st.dict
+    };
+  }
+
+  // Copia de trabajo en el navegador (comodidad). La fuente de verdad es el .json.
+  function guardarBaseCache() {
+    if (!baseOk) return;
+    try { localStorage.setItem(KEY_BASE, JSON.stringify(baseObj())); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function cargarBase(d) {
+    if (!d || typeof d !== 'object' || d.tipo !== 'base' || !d.referencia) return false;
+    const r = d.referencia;
+    PRELOAD_BASES = r.PRELOAD_BASES || {};
+    RETRO_TEXTS = r.RETRO_TEXTS || {};
+    RETRO_HOUSE_TEXTS = r.RETRO_HOUSE_TEXTS || {};
+    RETRO_VENUS_SIGNOS_1 = r.RETRO_VENUS_SIGNOS_1 || {};
+    RETRO_VENUS_SIGNOS_2 = r.RETRO_VENUS_SIGNOS_2 || {};
+    RETRO_VENUS_CASAS_1 = r.RETRO_VENUS_CASAS_1 || {};
+    RETRO_VENUS_CASAS_2 = r.RETRO_VENUS_CASAS_2 || {};
+    PLANETAS_CASAS = r.PLANETAS_CASAS || {};
+    PLANETAS_SIGNOS = r.PLANETAS_SIGNOS || {};
+    ASPECTOS = r.ASPECTOS || {};
+    VENUS_SIGNOS = Object.assign({}, RETRO_VENUS_SIGNOS_1, RETRO_VENUS_SIGNOS_2);
+    st.planillas = (d.planillas && typeof d.planillas === 'object') ? d.planillas : {};
+    st.textos = (d.textos && typeof d.textos === 'object') ? d.textos : {};
+    st.dict = Array.isArray(d.dict) ? d.dict : JSON.parse(JSON.stringify(DICT_INICIAL));
+    baseOk = true;
+    return true;
+  }
+
+  function renovarBase() {
+    if (!baseOk) { avisar('Primero cargá la base.'); return; }
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe descarga la base actualizada (.json).', () => {
+      guardarBaseCache();
+      descargar('RS_base_' + sello() + '.json', JSON.stringify(baseObj(), null, 2), 'application/json');
+      avisar('Base descargada. Esa es la que tenés que llevar.');
+    }, 'Guardar');
+  }
+
+  function abrirPanelBase() {
+    abrirPanel('Falta la base', cuerpo => {
+      cuerpo.appendChild(nota('Para empezar, traé la base desde Drive o cargá el archivo base (.json).'));
+      cuerpo.appendChild(boton('Traer base de Drive', driveBajarBase, 'primario'));
+      cuerpo.appendChild(boton('Cargar base (.json)', () => $('archivo').click()));
+    });
+  }
+
+  const cuspide = k => {
+    if (cur().cuspides[k]) return cur().cuspides[k];
+    const b = st.asc && PRELOAD_BASES[st.asc];
+    return b && b.cuspides ? b.cuspides[k] : null;
+  };
+
+  function registrarCambio(id, casaRef, valorAnterior) {
+    const ahora = Date.now();
+    if (!(id === ultimoId && ahora - ultimoMomento < 1500)) {
+      pila.push({ id, casa: casaRef, valor: valorAnterior || '', sexo: st.sexo });
+      if (pila.length > 80) pila.shift();
+    }
+    ultimoId = id;
+    ultimoMomento = ahora;
+  }
+
+  function deshacer() {
+    const e = pila.pop();
+    ultimoId = null;
+    if (!e) return;
+    if (e.id === 'informe') {
+      st.copias[e.sexo].casas[e.casa] = e.valor;
+    } else {
+      st.textos[e.id] = e.valor;
+    }
+    guardarTodo();
+    render();
+  }
+
+  /* ---------- textos del taller (generales: por signo y por aspecto) ---------- */
+
+  const claveSigno = (a, s) => 'S|' + a + '|' + s;
+  const claveAspecto = (a, b) => 'A|' + a + '|' + b;
+
+  function textoSigno(a, s) {
+    const k = claveSigno(a, s);
+    if (k in st.textos) return st.textos[k];
+    return (PLANETAS_SIGNOS[a] && PLANETAS_SIGNOS[a][s]) || '';
+  }
+
+  function textoAspecto(a, b) {
+    const k = claveAspecto(a, b);
+    if (k in st.textos) return st.textos[k];
+    return (ASPECTOS[a] && ASPECTOS[a][b]) || (ASPECTOS[b] && ASPECTOS[b][a]) || '';
+  }
+
+  /* ---------- render principal ---------- */
+
+  function render() {
+    const cus = cuspide(casa);
+    $('btn-asc').textContent = st.asc ? 'Asc. ' + st.asc : 'Sin planilla';
+    $('btn-casa').textContent = modo === 'taller'
+      ? 'Taller · Casa ' + casa
+      : 'Casa ' + casa + (cus ? ' · ' + cus : '');
+    $('btn-lupa').classList.toggle('on', lupaOn);
+    $('btn-masc').classList.toggle('on', st.sexo === 'm');
+    $('btn-fem').classList.toggle('on', st.sexo === 'f');
+    $('vista-informe').hidden = modo !== 'informe';
+    $('vista-taller').hidden = modo !== 'taller';
+    $('vista-documento').hidden = modo !== 'documento';
+    const enDoc = modo === 'documento';
+    ['btn-casa', 'btn-undo', 'btn-guardar', 'estado'].forEach(id => { $(id).hidden = enDoc; });
+    document.querySelectorAll('.sexo-wrap').forEach(e => { e.hidden = enDoc; });
+    $('btn-undo').disabled = pila.length === 0;
+    if (modo === 'informe') {
+      $('informe').hidden = lupaOn;
+      $('lupa-vista').hidden = !lupaOn;
+      if (!lupaOn) {
+        if ($('informe').value !== (cur().casas[casa] || '')) $('informe').value = cur().casas[casa] || '';
+      } else {
+        pintarLupa();
+      }
+    } else if (modo === 'taller') {
+      pintarTaller();
+    } else {
+      renderDocumento();
+    }
+    pintarAstrosCasa();
+    renderCasaFull();
+  }
+
+  /* ---------- informe ---------- */
+
+  function avisar(texto) {
+    const t = $('aviso');
+    t.textContent = texto;
+    t.hidden = false;
+    clearTimeout(avisar.timer);
+    avisar.timer = setTimeout(() => { t.hidden = true; }, 3500);
+  }
+
+  function pedirConfirmacion(texto, alAceptar, etiqueta) {
+    abrirPanel('Confirmar', cuerpo => {
+      cuerpo.appendChild(nota(texto));
+      const fila = document.createElement('div');
+      fila.className = 'fila';
+      fila.append(
+        boton('Cancelar', cerrarPanel),
+        boton(etiqueta || 'Seguir', () => { cerrarPanel(); alAceptar(); }, 'primario')
+      );
+      cuerpo.appendChild(fila);
+    });
+  }
+
+  function guardarPlantilla(x, boton) {
+    if (!st.asc) { avisar('Primero cargá una planilla.'); return; }
+    const nombre = x === 'm' ? 'masculino' : 'femenino';
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe reemplaza la planilla por defecto de ' + st.asc + ' (' + nombre + ') en la base. Después usá Renovar base para bajar el .json.', () => {
+      if (modo === 'informe' && !lupaOn && st.sexo === x) st.copias[x].casas[casa] = $('informe').value;
+      if (!st.planillas[st.asc]) st.planillas[st.asc] = {};
+      st.planillas[st.asc][x] = JSON.parse(JSON.stringify(st.copias[x]));
+      guardarTodo();
+      boton.textContent = '✔';
+      setTimeout(() => { boton.textContent = '💾'; }, 1200);
+    }, 'Guardar');
+  }
+
+  function fijarSexo(x) {
+    if (st.sexo === x) return;
+    if (modo === 'informe' && !lupaOn) cur().casas[casa] = $('informe').value;
+    st.sexo = x;
+    guardarTodo();
+    render();
+  }
+
+  function alEscribirInforme() {
+    registrarCambio('informe', casa, cur().casas[casa]);
+    cur().casas[casa] = $('informe').value;
+    $('estado').textContent = 'Sin guardar en archivo';
+  }
+
+  function entradasMarcables() {
+    return st.dict.filter(e => e.key && e.opts && e.opts.length);
+  }
+
+  function pintarLupa() {
+    pintarMarcas($('lupa-vista'), cur().casas[casa] || '', t => { cur().casas[casa] = t; });
+  }
+
+  // Marca las palabras y frases de las reglas dentro de 'texto' y las pone en 'box'.
+  function pintarMarcas(box, texto, alCambiar) {
+    box.innerHTML = '';
+    const entradas = entradasMarcables();
+    if (!entradas.length) { box.textContent = texto; return; }
+    const claves = entradas.map(e => e.key).sort((a, b) => b.length - a.length).map(escRe);
+    const re = new RegExp('(?<![\\p{L}\\p{N}])(' + claves.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+    let pos = 0;
+    let m;
+    while ((m = re.exec(texto)) !== null) {
+      if (m.index > pos) box.appendChild(document.createTextNode(texto.slice(pos, m.index)));
+      const b = document.createElement('button');
+      b.className = 'marca';
+      b.textContent = m[0];
+      const idx = m.index, orig = m[0], clave = m[0].toLowerCase();
+      b.onclick = () => panelVariables(clave, idx, orig, texto, alCambiar);
+      box.appendChild(b);
+      pos = m.index + m[0].length;
+    }
+    if (pos < texto.length) box.appendChild(document.createTextNode(texto.slice(pos)));
+  }
+
+  function reemplazarEn(texto, idx, largo, nuevo, alCambiar) {
+    alCambiar(texto.slice(0, idx) + nuevo + texto.slice(idx + largo));
+    guardarTodo();
+    cerrarPanel();
+    render();
+  }
+
+  function panelVariables(clave, idx, orig, texto, alCambiar) {
+    const entrada = st.dict.find(e => e.key === clave);
+    abrirPanel('«' + orig + '»', cuerpo => {
+      const opts = (entrada && entrada.opts) || [];
+      if (!opts.length) cuerpo.appendChild(nota('Todavía no tiene variables.'));
+      opts.forEach(o => cuerpo.appendChild(boton(o, () => reemplazarEn(texto, idx, orig.length, ajustarMayus(orig, o), alCambiar), 'bloque')));
+      cuerpo.appendChild(boton('+ Agregar sinónimo', () => panelNuevoSinonimo(clave, idx, orig, texto, alCambiar), 'primario'));
+    });
+  }
+
+  function panelNuevoSinonimo(clave, idx, orig, texto, alCambiar) {
+    abrirPanel('Agregar sinónimo', cuerpo => {
+      cuerpo.appendChild(nota('Variante para «' + clave + '»:'));
+      const inp = document.createElement('input');
+      inp.placeholder = 'nueva variante';
+      inp.style.width = '100%';
+      cuerpo.appendChild(inp);
+      const fila = document.createElement('div');
+      fila.className = 'fila';
+      fila.append(
+        boton('Volver', () => panelVariables(clave, idx, orig, texto, alCambiar)),
+        boton('Seguir', () => {
+          const v = inp.value.trim();
+          if (!v) { avisar('Escribí la variante.'); return; }
+          pedirConfirmacion('¿Guardar «' + v + '» como sinónimo de «' + clave + '»?', () => {
+            let e = st.dict.find(x => x.key === clave);
+            if (!e) { e = { key: clave, opts: [] }; st.dict.push(e); }
+            if (!e.opts.includes(v)) e.opts.push(v);
+            guardarTodo();
+            panelVariables(clave, idx, orig, texto, alCambiar);
+          }, 'Guardar');
+        }, 'primario')
+      );
+      cuerpo.appendChild(fila);
+    });
+  }
+
+  /* ---------- herramientas (🛠): taller de sinónimos ---------- */
+
+  // Texto de la casa que se está viendo (informe o documento).
+  function textoActual() {
+    return modo === 'documento' ? st.documento.casas[casa] : cur().casas[casa];
+  }
+
+  function palabrasRepetidas(texto) {
+    const cuenta = {};
+    (texto.toLowerCase().match(/[\p{L}]+/gu) || []).forEach(p => {
+      if (p.length < 4 || STOP.has(p)) return;
+      cuenta[p] = (cuenta[p] || 0) + 1;
+    });
+    return Object.keys(cuenta).filter(p => cuenta[p] >= 3).sort((a, b) => cuenta[b] - cuenta[a])
+      .map(p => ({ palabra: p, n: cuenta[p] }));
+  }
+
+  function panelHerramientas() {
+    abrirPanel('Herramientas · sinónimos', cuerpo => {
+      cuerpo.appendChild(boton('Editar sinónimos (texto)', () => panelEditorTexto(''), 'primario'));
+      cuerpo.appendChild(nota('Palabras repetidas en esta casa (tocá una para agregarle sinónimos):'));
+      const rep = palabrasRepetidas(textoActual() || '');
+      if (!rep.length) cuerpo.appendChild(nota('No hay palabras repetidas en esta casa.'));
+      rep.forEach(r => cuerpo.appendChild(boton(r.palabra + ' · ' + r.n + ' veces', () => panelEditorTexto(r.palabra), 'bloque')));
+      cuerpo.appendChild(nota('Palabras clave guardadas: ' + st.dict.length + '.'));
+    });
+  }
+
+  // Editor en texto: una regla por línea, "palabra = variable1 | variable2".
+  function panelEditorTexto(palabra) {
+    abrirPanel('Sinónimos', cuerpo => {
+      cuerpo.appendChild(nota('Una regla por línea, con este formato:  palabra = variable1 | variable2'));
+      const ta = document.createElement('textarea');
+      ta.className = 'doc-t';
+      ta.style.minHeight = '45vh';
+      let t = st.dict.map(e => e.key + ' = ' + e.opts.join(' | ')).join('\n');
+      if (palabra && !st.dict.some(e => e.key === palabra)) t = (t ? t + '\n' : '') + palabra + ' = ';
+      ta.value = t;
+      cuerpo.appendChild(ta);
+      cuerpo.appendChild(boton('Guardar', () => guardarEditorTexto(ta.value), 'primario'));
+    });
+  }
+
+  function guardarEditorTexto(texto) {
+    const nuevo = [];
+    const lineas = texto.split('\n');
+    for (let i = 0; i < lineas.length; i++) {
+      const l = lineas[i].trim();
+      if (!l) continue;
+      const p = l.indexOf('=');
+      const clave = p < 0 ? '' : l.slice(0, p).trim().toLowerCase();
+      const opts = p < 0 ? [] : l.slice(p + 1).split('|').map(x => x.trim()).filter(Boolean);
+      if (!clave || !opts.length) { avisar('Línea ' + (i + 1) + ': revisá el formato (palabra = variable | variable).'); return; }
+      const e = nuevo.find(x => x.key === clave);
+      if (e) opts.forEach(o => { if (!e.opts.includes(o)) e.opts.push(o); });
+      else nuevo.push({ key: clave, opts: Array.from(new Set(opts)) });
+    }
+    pedirConfirmacion('Esto reemplaza todos los sinónimos por lo escrito. ¿Seguir?', () => {
+      st.dict = nuevo;
+      guardarTodo();
+      cerrarPanel();
+      render();
+      avisar('Sinónimos guardados.');
+    }, 'Guardar');
+  }
+
+  /* ---------- taller (+) ---------- */
+
+  function pintarTaller() {
+    const chips = $('chips');
+    chips.innerHTML = '';
+    const t = tallerDe(tal.astro);
+    chips.append(
+      chip(tal.astro || 'Astro', 'astro', panelAstro, 'c-astro'),
+      chip(t.signo || 'Signo', 'signo', panelSigno, 'c-signo', !tal.astro),
+      chip(t.aspectos.length ? 'Aspecto (' + t.aspectos.length + ')' : 'Aspecto', 'aspecto', panelAspecto, 'c-aspecto', !tal.astro)
+    );
+    const ub = $('ubicacion');
+    ub.innerHTML = '';
+    if (tal.astro) {
+      const lbl = document.createElement('span');
+      lbl.textContent = tal.astro + ' está en la casa: ';
+      const sel = document.createElement('select');
+      sel.add(new Option('sin ubicar', ''));
+      HOUSES.forEach(k => sel.add(new Option('Casa ' + k, k)));
+      sel.value = cur().colocados[tal.astro] || '';
+      sel.onchange = () => {
+        if (sel.value) cur().colocados[tal.astro] = sel.value;
+        else delete cur().colocados[tal.astro];
+        guardarTodo();
+        render();
+      };
+      ub.append(lbl, sel);
+      if (cur().colocados[tal.astro]) {
+        ub.appendChild(boton('Quitar de la casa', () => { delete cur().colocados[tal.astro]; guardarTodo(); render(); }));
+      }
+    }
+    const bc = $('bloque-casa');
+    bc.innerHTML = '';
+    if (tal.astro && cur().colocados[tal.astro]) bc.appendChild(bloqueAstroCasa(tal.astro, cur().colocados[tal.astro]));
+    const bl = $('bloque-signo');
+    bl.innerHTML = '';
+    if (tal.astro && t.signo) bl.appendChild(bloqueTexto(tal.astro + ' en ' + t.signo, 'c-signo', claveSigno(tal.astro, t.signo), textoSigno(tal.astro, t.signo), () => { t.signo = null; guardarTodo(); render(); }));
+    const ba = $('bloque-aspecto');
+    ba.innerHTML = '';
+    if (tal.astro) t.aspectos.forEach(x => ba.appendChild(bloqueTexto(tal.astro + ' con ' + x, 'c-aspecto', claveAspecto(tal.astro, x), textoAspecto(tal.astro, x), () => {
+      t.aspectos = t.aspectos.filter(y => y !== x); guardarTodo(); render();
+    })));
+  }
+
+  // Configuración del taller de un astro, guardada en la copia (masculina o femenina).
+  function tallerDe(a) {
+    if (!a) return { signo: null, aspectos: [] };
+    if (!cur().taller[a]) cur().taller[a] = { signo: null, aspectos: [] };
+    return cur().taller[a];
+  }
+
+  function chip(texto, tipo, abrir, clase, deshabilitado) {
+    const b = document.createElement('button');
+    b.className = 'chip ' + clase;
+    b.textContent = texto;
+    b.disabled = !!deshabilitado;
+    b.onclick = abrir;
+    return b;
+  }
+
+  function bloqueTexto(titulo, clase, clave, valor, onQuitar) {
+    const d = document.createElement('div');
+    d.className = 'bloque';
+    const t = document.createElement('div');
+    t.className = 'titulo ' + clase;
+    t.textContent = titulo;
+    const ta = document.createElement('textarea');
+    ta.value = valor;
+    ta.placeholder = 'escribir texto';
+    ta.oninput = () => {
+      registrarCambio(clave, null, st.textos[clave] !== undefined ? st.textos[clave] : valor);
+      st.textos[clave] = ta.value;
+      guardarTodo();
+    };
+    d.append(t, ta);
+    if (onQuitar) d.appendChild(boton('Quitar', onQuitar));
+    return d;
+  }
+
+  // Texto del astro en la casa: armonioso y, separado por una línea en blanco, inarmonioso.
+  function bloqueAstroCasa(a, k) {
+    const d = document.createElement('div');
+    d.className = 'bloque';
+    const t = document.createElement('div');
+    t.className = 'titulo c-astro';
+    t.textContent = a + ' · en casa ' + k;
+    const datos = (st.astros[a] && st.astros[a][k]) || { armonioso: '', inarmonioso: '' };
+    const taA = document.createElement('textarea');
+    taA.value = datos.armonioso || '';
+    const taI = document.createElement('textarea');
+    taI.value = datos.inarmonioso || '';
+    d.append(t, nota('Armonioso'), taA, nota('Inarmonioso'), taI, boton('Guardar', () => {
+      if (!st.astros[a]) st.astros[a] = {};
+      st.astros[a][k] = { armonioso: taA.value.trim(), inarmonioso: taI.value.trim() };
+      guardarTodo();
+      avisar(a + ' en casa ' + k + ' guardado.');
+    }, 'primario'));
+    return d;
+  }
+
+  function panelAstro() {
+    abrirPanel('Astro', cuerpo => {
+      const grid = document.createElement('div');
+      grid.className = 'grilla';
+      ASTROS.forEach(a => grid.appendChild(boton(a, () => {
+        tal = { astro: a, signo: null, aspecto: null };
+        cerrarPanel();
+        render();
+      }, tal.astro === a ? 'on' : '')));
+      cuerpo.appendChild(grid);
+    });
+  }
+
+  function panelSigno() {
+    if (!tal.astro) return;
+    abrirPanel('Signo de ' + tal.astro, cuerpo => {
+      const grid = document.createElement('div');
+      grid.className = 'grilla';
+      SIGNS.forEach(s => grid.appendChild(boton(s, () => {
+        tallerDe(tal.astro).signo = s;
+        guardarTodo();
+        cerrarPanel();
+        render();
+      }, tallerDe(tal.astro).signo === s ? 'on' : '')));
+      cuerpo.appendChild(grid);
+    });
+  }
+
+  function panelAspecto() {
+    if (!tal.astro) return;
+    abrirPanel('Aspectos de ' + tal.astro, cuerpo => {
+      const grid = document.createElement('div');
+      grid.className = 'grilla';
+      ASTROS_ASPECTO.filter(x => x !== tal.astro).forEach(x => grid.appendChild(boton(x, () => {
+        const t = tallerDe(tal.astro);
+        if (t.aspectos.includes(x)) t.aspectos = t.aspectos.filter(y => y !== x);
+        else t.aspectos.push(x);
+        guardarTodo();
+        cerrarPanel();
+        render();
+      }, tallerDe(tal.astro).aspectos.includes(x) ? 'on' : '')));
+      cuerpo.appendChild(grid);
+    });
+  }
+
+  /* ---------- astros: textos por casa y armado del informe ---------- */
+
+  function astrosObj() { return { tipo: 'astros', version: 1, textos: st.astros }; }
+
+  function cargarAstros(d) {
+    if (!d || d.tipo !== 'astros' || !d.textos || typeof d.textos !== 'object') return false;
+    st.astros = JSON.parse(JSON.stringify(d.textos));
+    guardarTodo();
+    return true;
+  }
+
+  function descargarAstros() {
+    descargar('RS_astros_' + sello() + '.json', JSON.stringify(astrosObj(), null, 2), 'application/json');
+    avisar('Astros descargados.');
+  }
+
+  function driveSubirAstros() {
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe reemplaza el archivo de astros en Drive.', () => {
+      driveAsegurar(async () => {
+        try {
+          await driveSubir(ASTROS_FILE, JSON.stringify(astrosObj(), null, 2));
+          avisar('Astros guardados en Drive.');
+        } catch (e) { avisar(e.message); }
+      });
+    }, 'Guardar');
+  }
+
+  function driveBajarAstros() {
+    driveAsegurar(async () => {
+      try {
+        const id = await driveBuscarArchivo(ASTROS_FILE);
+        if (!id) { avisar('No hay astros en Drive. Subí los tuyos primero.'); return; }
+        const texto = await driveBajarPorId(id);
+        pedirConfirmacion('Esto reemplaza los textos de astros por los de Drive.', () => {
+          if (!cargarAstros(JSON.parse(texto))) { avisar('Los astros de Drive no son válidos.'); return; }
+          cerrarPanel();
+          render();
+          avisar('Astros traídos de Drive.');
+        }, 'Seguir');
+      } catch (e) { avisar(e.message); }
+    });
+  }
+
+  // Astros colocados en una casa, en el orden en que se cargaron.
+  function astrosDe(k, src) {
+    return Object.keys(src.colocados || {}).filter(a => src.colocados[a] === k);
+  }
+
+  function textoAstroCasa(a, k) {
+    const d = st.astros[a] && st.astros[a][k];
+    if (!d) return '';
+    return [d.armonioso, d.inarmonioso].filter(x => x && x.trim()).join('\n\n');
+  }
+
+  // Texto de la casa + un bloque por cada astro colocado (astro en casa, en signo, aspectos).
+  function composeCasa(k, texto, src) {
+    let out = (texto || '').replace(/\s+$/, '');
+    astrosDe(k, src).forEach(a => {
+      const t = (src.taller && src.taller[a]) || { signo: null, aspectos: [] };
+      const bloque = [
+        '***** ' + a,
+        '*** Astro en casa',
+        textoAstroCasa(a, k),
+        '',
+        '*** Astro en signo' + (t.signo ? ' (' + t.signo + ')' : ''),
+        t.signo ? textoSigno(a, t.signo) : '',
+        '',
+        '*** Aspectos',
+        (t.aspectos || []).map(x => textoAspecto(a, x)).filter(Boolean).join('\n\n')
+      ].join('\n');
+      out = out ? out + '\n\n\n' + bloque : bloque;
+    });
+    return out;
+  }
+
+  function casaTieneAlgo(k, texto, src) {
+    return !!((texto || '').trim() || astrosDe(k, src).length);
+  }
+
+  // Bajo el texto de la casa del informe: solo los astros, armados automáticamente.
+  function pintarAstrosCasa() {
+    const box = $('astros-casa');
+    if (modo !== 'informe') { box.hidden = true; return; }
+    const txt = composeCasa(casa, '', cur());
+    box.hidden = !txt;
+    box.textContent = txt;
+  }
+
+  /* ---------- casas y planilla ---------- */
+
+  function panelCasas() {
+    abrirPanel('Elegí la casa', cuerpo => {
+      HOUSES.forEach(k => {
+        const fila = document.createElement('div');
+        fila.className = 'casa-fila';
+        const cus = cuspide(k);
+        fila.append(
+          boton('Casa ' + k, () => {
+            cur().casas[casa] = $('informe').value;
+            casa = k;
+            st.ultima = k;
+            guardarTodo();
+            cerrarPanel();
+            render();
+          }, (k === casa ? 'on ' : '') + 'c-casa'),
+          boton((cus || '—') + ' ▾', () => panelCambiarSigno(k), cur().cuspides[k] ? 'on' : '')
+        );
+        cuerpo.appendChild(fila);
+      });
+    });
+  }
+
+  function panelCambiarSigno(k) {
+    if (!st.asc) return;
+    const base = PRELOAD_BASES[st.asc] && PRELOAD_BASES[st.asc].cuspides[k];
+    const actual = cuspide(k);
+    abrirPanel('Casa ' + k + ' · signo de cúspide', cuerpo => {
+      const grilla = document.createElement('div');
+      grilla.className = 'grilla';
+      SIGNS.forEach(s => grilla.appendChild(boton(s, () => fijarSigno(k, s), s === actual ? 'on' : '')));
+      cuerpo.appendChild(grilla);
+      cuerpo.appendChild(boton('Volver al de la planilla (' + (base || '—') + ')', () => fijarSigno(k, null)));
+      cuerpo.appendChild(nota('Al elegir un signo, la casa trae el texto de la planilla que tiene ese signo en esa casa. Con ↶ se deshace.'));
+    });
+  }
+
+  // Busca en las planillas de los demás ascendentes la que tiene ese signo en esa casa.
+  function textoDePlanilla(k, s) {
+    const hallada = Object.keys(PRELOAD_BASES).find(a => PRELOAD_BASES[a].cuspides[k] === s
+      && (PRELOAD_BASES[a].textos[k] || '').trim());
+    return hallada ? { asc: hallada, texto: PRELOAD_BASES[hallada].textos[k] } : null;
+  }
+
+  function aplicarTextoCasa(k, texto) {
+    const actual = cur().casas[k] || '';
+    if (actual === texto) return;
+    registrarCambio('informe', k, actual);
+    cur().casas[k] = texto;
+  }
+
+  function fijarSigno(k, s) {
+    if (s) {
+      cur().cuspides[k] = s;
+      const hallada = textoDePlanilla(k, s);
+      if (hallada) aplicarTextoCasa(k, hallada.texto);
+      else avisar('No hay planilla con ' + s + ' en la casa ' + k + '. El texto queda como estaba.');
+    } else {
+      delete cur().cuspides[k];
+      const base = PRELOAD_BASES[st.asc] && PRELOAD_BASES[st.asc].textos[k];
+      if (base !== undefined) aplicarTextoCasa(k, base);
+    }
+    guardarTodo();
+    render();
+    panelCasas();
+  }
+
+  function panelPlantilla() {
+    abrirPanel('Planilla por ascendente', cuerpo => {
+      cuerpo.appendChild(nota('Carga los 12 informes del ascendente en las casas.'));
+      const grid = document.createElement('div');
+      grid.className = 'grilla';
+      SIGNS.filter(s => PRELOAD_BASES[s]).forEach(s => grid.appendChild(boton(s, () => cargarPlantilla(s), st.asc === s ? 'on' : '')));
+      cuerpo.appendChild(grid);
+    });
+  }
+
+  function cargarPlantilla(s) {
+    if (!HOUSES.some(k => cur().casas[k])) { aplicarPlantilla(s); return; }
+    pedirConfirmacion('Esto reemplaza los textos de las 12 casas. ¿Seguir?', () => aplicarPlantilla(s), 'Seguir');
+  }
+
+  function aplicarPlantilla(s) {
+    ['m', 'f'].forEach(x => {
+      const guardada = st.planillas[s] && st.planillas[s][x];
+      if (guardada) {
+        st.copias[x] = JSON.parse(JSON.stringify(guardada));
+        return;
+      }
+      HOUSES.forEach(k => { st.copias[x].casas[k] = PRELOAD_BASES[s].textos[k] || ''; });
+      st.copias[x].cuspides = {};
+      st.copias[x].colocados = {};
+      st.copias[x].taller = {};
+    });
+    st.asc = s;
+    guardarTodo();
+    cerrarPanel();
+    render();
+  }
+
+  /* ---------- menú ⋮ y archivo ---------- */
+
+  function panelMenu() {
+    if (modo === 'documento') { panelMenuDocumento(); return; }
+    abrirPanel('Menú', cuerpo => {
+      cuerpo.appendChild(boton('Conectar Drive', driveConectar, 'primario'));
+      cuerpo.appendChild(boton('Guardar carta en Drive', driveGuardarCarta));
+      cuerpo.appendChild(boton('Abrir carta de Drive', driveAbrirCarta));
+      cuerpo.appendChild(boton('Subir base a Drive', driveSubirBase));
+      cuerpo.appendChild(boton('Traer base de Drive', driveBajarBase));
+      cuerpo.appendChild(boton('Subir astros a Drive', driveSubirAstros));
+      cuerpo.appendChild(boton('Traer astros de Drive', driveBajarAstros));
+      cuerpo.appendChild(boton('Descargar astros (.json)', descargarAstros));
+      cuerpo.appendChild(boton('Cargar astros (.json)', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Guardar trabajo (carta .json)', guardarRS));
+      cuerpo.appendChild(boton('Abrir trabajo guardado', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Renovar base (.json)', renovarBase));
+      cuerpo.appendChild(boton('Cargar base (.json)', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Imprimir / PDF', () => { cerrarPanel(); imprimir(); }));
+      cuerpo.appendChild(boton('Descargar Word (.docx)', () => { cerrarPanel(); descargarWord(); }));
+      cuerpo.appendChild(nota('Drive guarda las cartas y la base. Los .json siguen sirviendo como copia.'));
+    });
+  }
+
+  const sello = () => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+  };
+
+  function descargar(nombre, contenido, tipo) {
+    const blob = new Blob([contenido], { type: tipo });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function guardarRS() {
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe descarga el archivo .json de la carta.', hacerGuardarRS, 'Guardar');
+  }
+
+  // Un solo archivo .json con todo: planillas por defecto, trabajo del informe, taller, sinónimos y documento.
+  function hacerGuardarRS() {
+    if (modo === 'informe' && !lupaOn) cur().casas[casa] = $('informe').value;
+    guardarTodo();
+    const datos = {
+      tipo: 'trabajo', version: 11, asc: st.asc, copias: st.copias, sexo: st.sexo,
+      ultima: casa, documento: st.documento
+    };
+    descargar('RS_trabajo_' + sello() + '.json', JSON.stringify(datos, null, 2), 'application/json');
+    if (modo !== 'documento') $('estado').textContent = 'Guardado en archivo';
+  }
+
+  function abrirArchivo(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      let d = null;
+      try { d = JSON.parse(r.result); } catch (e) { d = null; }
+      if (!d || typeof d !== 'object') { avisar('El archivo no es válido.'); return; }
+      if (d.tipo === 'base') {
+        pedirConfirmacion('Esto reemplaza la base cargada. Lo que no hayas renovado se pierde.', () => {
+          if (!cargarBase(d)) { avisar('Ese archivo no es una base válida.'); return; }
+          guardarTodo();
+          cerrarPanel();
+          render();
+          avisar('Base cargada.');
+        }, 'Seguir');
+        return;
+      }
+      if (d.tipo === 'astros') {
+        pedirConfirmacion('Esto reemplaza todos los textos de astros.', () => {
+          if (!cargarAstros(d)) { avisar('Ese archivo no es de astros válido.'); return; }
+          cerrarPanel();
+          render();
+          avisar('Astros cargados.');
+        }, 'Seguir');
+        return;
+      }
+      if (d.tipo === 'documento') {
+        pedirConfirmacion('Esto reemplaza el documento actual.', () => aplicarDocumento(d), 'Seguir');
+        return;
+      }
+      if (!(d.copias || d.casas)) { avisar('El archivo no es un trabajo válido.'); return; }
+      pedirConfirmacion('Esto reemplaza el informe actual.', () => aplicarArchivo(d), 'Seguir');
+    };
+    r.readAsText(file);
+  }
+
+  function aplicarArchivo(d) {
+    st.asc = d.asc || null;
+    leerCopias(d);
+    st.sexo = d.sexo === 'f' ? 'f' : 'm';
+    if (d.documento && typeof d.documento === 'object') st.documento = normalizarDocumento(d.documento);
+    // archivos de versiones anteriores: sus planillas, textos y sinónimos pasan a la base
+    if (d.planillas || d.textos || d.dict) {
+      if (d.planillas && typeof d.planillas === 'object') st.planillas = Object.assign({}, st.planillas, JSON.parse(JSON.stringify(d.planillas)));
+      if (d.textos && typeof d.textos === 'object') st.textos = Object.assign({}, st.textos, d.textos);
+      if (Array.isArray(d.dict)) {
+        d.dict.forEach(e => {
+          const mio = st.dict.find(x => x.key === e.key);
+          if (!mio) st.dict.push({ key: e.key, opts: e.opts.slice() });
+          else e.opts.forEach(o => { if (!mio.opts.includes(o)) mio.opts.push(o); });
+        });
+      }
+      avisar('Las planillas de ese archivo pasaron a la base. Usá Renovar base para guardarlas.');
+    }
+    casa = HOUSES.includes(d.ultima) ? d.ultima : '1';
+    st.ultima = casa;
+    guardarTodo();
+    cerrarPanel();
+    render();
+  }
+
+  function armarInforme() {
+    const cont = document.createElement('div');
+    const h = document.createElement('h1');
+    h.textContent = 'Revolución solar' + (st.asc ? ' · Ascendente ' + st.asc : '');
+    cont.appendChild(h);
+    cur().casas[casa] = $('informe').value;
+    HOUSES.filter(k => casaTieneAlgo(k, cur().casas[k], cur())).forEach(k => {
+      const sec = document.createElement('section');
+      const hh = document.createElement('h2');
+      const cus = cuspide(k);
+      hh.textContent = 'Casa ' + k + (cus ? ' · cúspide ' + cus : '');
+      const t = document.createElement('div');
+      t.className = 'texto';
+      t.textContent = composeCasa(k, cur().casas[k], cur());
+      sec.append(hh, t);
+      cont.appendChild(sec);
+    });
+    return cont;
+  }
+
+  function imprimir() {
+    const cont = $('impresion');
+    cont.innerHTML = '';
+    cont.appendChild(armarInforme());
+    window.print();
+  }
+
+  function descargarWord() {
+    if (modo === 'informe' && !lupaOn) cur().casas[casa] = $('informe').value;
+    const paras = [{ t: 'Revolución solar' + (st.asc ? ' · Ascendente ' + st.asc : ''), b: true, size: 32 }];
+    HOUSES.filter(k => casaTieneAlgo(k, cur().casas[k], cur())).forEach(k => {
+      const cus = cuspide(k);
+      paras.push({ t: 'Casa ' + k + (cus ? ' · cúspide ' + cus : ''), b: true, size: 26 });
+      composeCasa(k, cur().casas[k], cur()).split('\n').forEach(l => { if (l.trim()) paras.push({ t: l }); });
+    });
+    descargarBytes('RS_informe_' + sello() + '.docx', crearDocx(paras), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+
+  /* ---------- documento (tercera opción de +) ---------- */
+
+  function nuevoDocumento() {
+    const casas = {};
+    HOUSES.forEach(k => { casas[k] = ''; });
+    return { asc: null, sexo: 'm', casas, cuspides: {}, colocados: {}, taller: {} };
+  }
+
+  function normalizarDocumento(x) {
+    const d = nuevoDocumento();
+    if (!x || typeof x !== 'object') return d;
+    if (x.asc) d.asc = x.asc;
+    if (x.sexo === 'f') d.sexo = 'f';
+    if (x.colocados && typeof x.colocados === 'object') d.colocados = normalizarColocados(x.colocados);
+    if (x.taller && typeof x.taller === 'object') d.taller = JSON.parse(JSON.stringify(x.taller));
+    HOUSES.forEach(k => {
+      if (x.casas && typeof x.casas[k] === 'string') d.casas[k] = x.casas[k];
+      if (x.cuspides && typeof x.cuspides[k] === 'string') d.cuspides[k] = x.cuspides[k];
+    });
+    return d;
+  }
+
+  // Carga desde la planilla del ascendente actual (masculino o femenino). Después el documento es independiente.
+  function cargarDocumento(x) {
+    if (!st.asc) { avisar('Primero elegí un ascendente.'); return; }
+    const llenar = () => {
+      const copia = st.copias[x];
+      const base = PRELOAD_BASES[st.asc] ? PRELOAD_BASES[st.asc].cuspides : {};
+      const d = nuevoDocumento();
+      d.asc = st.asc;
+      d.sexo = x;
+      d.colocados = JSON.parse(JSON.stringify(copia.colocados || {}));
+      d.taller = JSON.parse(JSON.stringify(copia.taller || {}));
+      HOUSES.forEach(k => {
+        d.casas[k] = copia.casas[k] || '';
+        d.cuspides[k] = copia.cuspides[k] || base[k] || '';
+      });
+      st.documento = d;
+      guardarTodo();
+      render();
+    };
+    const hay = HOUSES.some(k => (st.documento.casas[k] || '').trim());
+    if (!hay) { llenar(); return; }
+    pedirConfirmacion('Esto reemplaza el documento actual. ¿Seguir?', llenar, 'Seguir');
+  }
+
+  function aplicarDocumento(d) {
+    st.documento = normalizarDocumento(d);
+    guardarTodo();
+    cerrarPanel();
+    modo = 'documento';
+    lupaOn = false;
+    render();
+  }
+
+  function renderDocumento() {
+    const d = st.documento;
+    $('doc-estado').textContent = d.asc
+      ? 'Cargado: ' + d.asc + ' · ' + (d.sexo === 'f' ? 'femenino' : 'masculino')
+      : 'Todavía no cargaste ninguna planilla. Elegí un ascendente y tocá Masculino o Femenino.';
+    const cont = $('doc-casas');
+    cont.innerHTML = '';
+    HOUSES.forEach(k => {
+      const h = document.createElement('div');
+      h.className = 'doc-h';
+      const txt = document.createElement('span');
+      txt.textContent = 'Casa ' + k + (d.cuspides[k] ? ' · ' + d.cuspides[k] : '');
+      const ver = boton('⛶', () => abrirCasaFull(k));
+      ver.className = 'ver-casa';
+      ver.setAttribute('aria-label', 'Ver casa completa');
+      h.append(txt, ver);
+      cont.append(h, bloqueCasaDoc(k));
+    });
+  }
+
+  // Texto de la casa del documento (editable, o marcado con la lupa) y, debajo, sus astros.
+  function bloqueCasaDoc(k) {
+    const d = st.documento;
+    const wrap = document.createElement('div');
+    if (lupaOn) {
+      const box = document.createElement('div');
+      box.className = 'doc-t doc-marcas';
+      pintarMarcas(box, d.casas[k] || '', t => { st.documento.casas[k] = t; guardarTodo(); });
+      wrap.appendChild(box);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.className = 'doc-t';
+      ta.value = d.casas[k] || '';
+      ta.oninput = () => { st.documento.casas[k] = ta.value; guardarTodo(); };
+      wrap.appendChild(ta);
+    }
+    const astrosTxt = composeCasa(k, '', d);
+    if (astrosTxt) {
+      const box = document.createElement('div');
+      box.className = 'astros-casa';
+      box.textContent = astrosTxt;
+      wrap.appendChild(box);
+    }
+    return wrap;
+  }
+
+  // Casa completa a pantalla completa (desde el documento).
+  let casaFull = null;
+  function abrirCasaFull(k) {
+    casaFull = k;
+    $('casa-full').hidden = false;
+    renderCasaFull();
+  }
+  function cerrarCasaFull() {
+    casaFull = null;
+    $('casa-full').hidden = true;
+    render();
+  }
+  function renderCasaFull() {
+    if (casaFull === null) return;
+    const d = st.documento;
+    const k = casaFull;
+    $('cf-titulo').textContent = 'Casa ' + k + (d.cuspides[k] ? ' · ' + d.cuspides[k] : '');
+    $('cf-lupa').classList.toggle('on', lupaOn);
+    const cont = $('cf-cuerpo');
+    cont.innerHTML = '';
+    cont.appendChild(bloqueCasaDoc(k));
+  }
+
+  function armarDocumento() {
+    const d = st.documento;
+    const cont = document.createElement('div');
+    const h = document.createElement('h1');
+    h.textContent = 'Revolución solar' + (d.asc ? ' · Ascendente ' + d.asc : '');
+    cont.appendChild(h);
+    HOUSES.forEach(k => {
+      const sec = document.createElement('section');
+      const hh = document.createElement('h2');
+      hh.textContent = 'Casa ' + k + (d.cuspides[k] ? ' · cúspide ' + d.cuspides[k] : '');
+      const t = document.createElement('div');
+      t.className = 'texto';
+      t.textContent = composeCasa(k, d.casas[k] || '', d);
+      sec.append(hh, t);
+      cont.appendChild(sec);
+    });
+    return cont;
+  }
+
+  function imprimirDocumento() {
+    const cont = $('impresion');
+    cont.innerHTML = '';
+    cont.appendChild(armarDocumento());
+    window.print();
+  }
+
+  function descargarBytes(nombre, bytes, tipo) {
+    const blob = new Blob([bytes], { type: tipo });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function descargarDocumentoWord() {
+    const d = st.documento;
+    const paras = [{ t: 'Revolución solar' + (d.asc ? ' · Ascendente ' + d.asc : ''), b: true, size: 32 }];
+    HOUSES.forEach(k => {
+      paras.push({ t: 'Casa ' + k + (d.cuspides[k] ? ' · cúspide ' + d.cuspides[k] : ''), b: true, size: 26 });
+      composeCasa(k, d.casas[k] || '', d).split('\n').forEach(l => { if (l.trim()) paras.push({ t: l }); });
+    });
+    descargarBytes('RS_documento_' + sello() + '.docx', crearDocx(paras), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  }
+
+  function guardarDocumentoArchivo() {
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe descarga el archivo .json actualizado.', hacerGuardarRS, 'Guardar');
+  }
+
+  function panelMenuDocumento() {
+    abrirPanel('Documento', cuerpo => {
+      cuerpo.appendChild(boton('Conectar Drive', driveConectar, 'primario'));
+      cuerpo.appendChild(boton('Guardar carta en Drive', driveGuardarCarta));
+      cuerpo.appendChild(boton('Abrir carta de Drive', driveAbrirCarta));
+      cuerpo.appendChild(boton('Subir base a Drive', driveSubirBase));
+      cuerpo.appendChild(boton('Traer base de Drive', driveBajarBase));
+      cuerpo.appendChild(boton('Subir astros a Drive', driveSubirAstros));
+      cuerpo.appendChild(boton('Traer astros de Drive', driveBajarAstros));
+      cuerpo.appendChild(boton('Descargar astros (.json)', descargarAstros));
+      cuerpo.appendChild(boton('Cargar astros (.json)', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Guardar trabajo (carta .json)', guardarRS));
+      cuerpo.appendChild(boton('Abrir trabajo guardado', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Renovar base (.json)', renovarBase));
+      cuerpo.appendChild(boton('Cargar base (.json)', () => $('archivo').click()));
+      cuerpo.appendChild(boton('Imprimir / PDF', () => { cerrarPanel(); imprimirDocumento(); }));
+      cuerpo.appendChild(boton('Descargar Word (.docx)', () => { cerrarPanel(); descargarDocumentoWord(); }));
+      cuerpo.appendChild(nota('En el diálogo de impresión, elegí "Guardar como PDF".'));
+    });
+  }
+
+  // Word (.docx) mínimo: un documento con párrafos, empaquetado en zip sin compresión.
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  const utf8 = x => new TextEncoder().encode(x);
+
+  function zipStore(files) {
+    const partes = [];
+    const central = [];
+    let offset = 0;
+    const fecha = 0x0021;
+    files.forEach(f => {
+      const nombre = utf8(f.name);
+      const crc = crc32(f.data);
+      const size = f.data.length;
+      const loc = new Uint8Array(30 + nombre.length);
+      const dv = new DataView(loc.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(12, fecha, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, size, true);
+      dv.setUint32(22, size, true);
+      dv.setUint16(26, nombre.length, true);
+      loc.set(nombre, 30);
+      partes.push(loc, f.data);
+      const cen = new Uint8Array(46 + nombre.length);
+      const cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(14, fecha, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nombre.length, true);
+      cv.setUint32(42, offset, true);
+      cen.set(nombre, 46);
+      central.push(cen);
+      offset += loc.length + size;
+    });
+    const cdSize = central.reduce((a, c) => a + c.length, 0);
+    const fin = new Uint8Array(22);
+    const fv = new DataView(fin.buffer);
+    fv.setUint32(0, 0x06054b50, true);
+    fv.setUint16(8, files.length, true);
+    fv.setUint16(10, files.length, true);
+    fv.setUint32(12, cdSize, true);
+    fv.setUint32(16, offset, true);
+    const todo = partes.concat(central, [fin]);
+    const total = todo.reduce((a, c) => a + c.length, 0);
+    const out = new Uint8Array(total);
+    let p = 0;
+    todo.forEach(c => { out.set(c, p); p += c.length; });
+    return out;
+  }
+
+  function xmlEsc(x) {
+    return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function crearDocx(paras) {
+    const cuerpo = paras.map(p => '<w:p><w:r><w:rPr>' + (p.b ? '<w:b/>' : '') + (p.size ? '<w:sz w:val="' + p.size + '"/>' : '') +
+      '</w:rPr><w:t xml:space="preserve">' + xmlEsc(p.t) + '</w:t></w:r></w:p>').join('');
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + cuerpo +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+    const ctypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    return zipStore([
+      { name: '[Content_Types].xml', data: utf8(ctypes) },
+      { name: '_rels/.rels', data: utf8(rels) },
+      { name: 'word/document.xml', data: utf8(doc) }
+    ]);
+  }
+
+  /* ---------- Google Drive ---------- */
+
+  function driveConectar() {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      avisar('No se pudo cargar Google. Revisá la conexión a internet.');
+      return;
+    }
+    if (!driveClient) {
+      driveClient = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: r => {
+          if (r.error || !r.access_token) { avisar('Drive no autorizó la conexión.'); return; }
+          driveToken = r.access_token;
+          avisar('Conectado a Drive.');
+          const despues = driveDespues;
+          driveDespues = null;
+          if (despues) despues();
+        }
+      });
+    }
+    driveClient.requestAccessToken({ prompt: driveToken ? '' : 'consent' });
+  }
+
+  // Ejecuta 'despues' cuando hay sesión de Drive. Llamar desde un toque para que el navegador no bloquee la ventana.
+  function driveAsegurar(despues) {
+    if (driveToken) { despues(); return; }
+    driveDespues = despues;
+    driveConectar();
+  }
+
+  async function driveFetch(url, opciones) {
+    const o = opciones || {};
+    const cabeceras = Object.assign({ Authorization: 'Bearer ' + driveToken }, o.headers || {});
+    const res = await fetch(url, Object.assign({}, o, { headers: cabeceras }));
+    if (res.status === 401) { driveToken = null; throw new Error('La sesión de Drive venció. Tocá Conectar Drive de nuevo.'); }
+    if (!res.ok) throw new Error('Drive respondió con error ' + res.status + '.');
+    return res;
+  }
+
+  async function driveCarpeta() {
+    if (driveCarpetaId) return driveCarpetaId;
+    const q = encodeURIComponent("name='" + DRIVE_CARPETA + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    const r = await (await driveFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)')).json();
+    if (r.files && r.files.length) { driveCarpetaId = r.files[0].id; return driveCarpetaId; }
+    const c = await (await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: DRIVE_CARPETA, mimeType: 'application/vnd.google-apps.folder' })
+    })).json();
+    driveCarpetaId = c.id;
+    return driveCarpetaId;
+  }
+
+  async function driveBuscarArchivo(nombre) {
+    const carpeta = await driveCarpeta();
+    const q = encodeURIComponent("name='" + nombre + "' and '" + carpeta + "' in parents and trashed=false");
+    const r = await (await driveFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)')).json();
+    return (r.files && r.files.length) ? r.files[0].id : null;
+  }
+
+  // Sube un texto como archivo en la carpeta. Si ya existe, lo reemplaza (Drive guarda el historial).
+  async function driveSubir(nombre, texto) {
+    const id = await driveBuscarArchivo(nombre);
+    if (id) {
+      await driveFetch('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: texto
+      });
+      return id;
+    }
+    const carpeta = await driveCarpeta();
+    const limite = 'rs' + Date.now();
+    const meta = JSON.stringify({ name: nombre, parents: [carpeta] });
+    const cuerpo = '--' + limite + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta +
+      '\r\n--' + limite + '\r\nContent-Type: application/json\r\n\r\n' + texto + '\r\n--' + limite + '--';
+    const r = await (await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/related; boundary=' + limite },
+      body: cuerpo
+    })).json();
+    return r.id;
+  }
+
+  async function driveBajarPorId(id) {
+    return await (await driveFetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media')).text();
+  }
+
+  function driveSubirBase() {
+    if (!baseOk) { avisar('Primero cargá la base.'); return; }
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe reemplaza la base en Drive.', () => {
+      driveAsegurar(async () => {
+        try {
+          guardarBaseCache();
+          await driveSubir(DRIVE_BASE, JSON.stringify(baseObj(), null, 2));
+          avisar('Base guardada en Drive.');
+        } catch (e) { avisar(e.message); }
+      });
+    }, 'Guardar');
+  }
+
+  function driveBajarBase() {
+    driveAsegurar(async () => {
+      try {
+        const id = await driveBuscarArchivo(DRIVE_BASE);
+        if (!id) { avisar('No hay base en Drive. Subí la tuya primero.'); return; }
+        const texto = await driveBajarPorId(id);
+        pedirConfirmacion('Esto reemplaza la base cargada por la de Drive.', () => {
+          if (!cargarBase(JSON.parse(texto))) { avisar('La base de Drive no es válida.'); return; }
+          guardarTodo();
+          cerrarPanel();
+          render();
+          avisar('Base traída de Drive.');
+        }, 'Seguir');
+      } catch (e) { avisar(e.message); }
+    });
+  }
+
+  function driveGuardarCarta() {
+    pedirConfirmacion('¿Confirma que quiere guardar los datos?\nSe guarda la carta en Drive.', () => {
+      driveAsegurar(async () => {
+        try {
+          if (modo === 'informe' && !lupaOn) cur().casas[casa] = $('informe').value;
+          guardarTodo();
+          const datos = { tipo: 'trabajo', version: 11, asc: st.asc, copias: st.copias, sexo: st.sexo, ultima: casa, documento: st.documento };
+          await driveSubir('RS_trabajo_' + sello() + '.json', JSON.stringify(datos, null, 2));
+          avisar('Carta guardada en Drive.');
+        } catch (e) { avisar(e.message); }
+      });
+    }, 'Guardar');
+  }
+
+  function driveAbrirCarta() {
+    driveAsegurar(async () => {
+      try {
+        const carpeta = await driveCarpeta();
+        const q = encodeURIComponent("'" + carpeta + "' in parents and name contains 'RS_trabajo_' and trashed=false");
+        const r = await (await driveFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&orderBy=modifiedTime desc&fields=files(id,name)')).json();
+        abrirPanel('Cartas en Drive', cuerpo => {
+          if (!r.files || !r.files.length) cuerpo.appendChild(nota('Todavía no hay cartas guardadas en Drive.'));
+          (r.files || []).forEach(f => cuerpo.appendChild(boton(f.name.replace('RS_trabajo_', '').replace('.json', ''), () => {
+            driveBajarPorId(f.id).then(t => {
+              const d = JSON.parse(t);
+              pedirConfirmacion('Esto reemplaza el informe actual.', () => aplicarArchivo(d), 'Seguir');
+            }).catch(e => avisar(e.message));
+          }, 'bloque')));
+        });
+      } catch (e) { avisar(e.message); }
+    });
+  }
+
+    /* ---------- paneles ---------- */
+
+  function abrirPanel(titulo, armar) {
+    $('panel-titulo').textContent = titulo;
+    const cuerpo = $('panel-cuerpo');
+    cuerpo.innerHTML = '';
+    armar(cuerpo);
+    $('panel').hidden = false;
+    $('velo').classList.add('abierto');
+  }
+
+  function cerrarPanel() {
+    $('panel').hidden = true;
+    $('velo').classList.remove('abierto');
+  }
+
+  function boton(texto, onclick, clase) {
+    const b = document.createElement('button');
+    b.textContent = texto;
+    if (clase) b.className = clase;
+    b.onclick = onclick;
+    return b;
+  }
+
+  function nota(texto) {
+    const p = document.createElement('p');
+    p.className = 'nota';
+    p.textContent = texto;
+    return p;
+  }
+
+  /* ---------- inicio ---------- */
+
+  function init() {
+    cargar();
+    render();
+    if (!baseOk) abrirPanelBase();
+
+    $('btn-asc').onclick = panelPlantilla;
+    $('btn-casa').onclick = panelCasas;
+    $('btn-corr').onclick = panelHerramientas;
+    $('btn-lupa').onclick = () => { lupaOn = !lupaOn; render(); };
+    $('btn-lapiz').onclick = () => panelEditorTexto('');
+    $('cf-lupa').onclick = () => { lupaOn = !lupaOn; render(); };
+    $('cf-cerrar').onclick = cerrarCasaFull;
+    $('btn-undo').onclick = deshacer;
+    $('btn-guardar').onclick = guardarRS;
+    $('btn-menu').onclick = panelMenu;
+    $('btn-masc').onclick = () => fijarSexo('m');
+    $('btn-fem').onclick = () => fijarSexo('f');
+    $('save-masc').onclick = () => guardarPlantilla('m', $('save-masc'));
+    $('save-fem').onclick = () => guardarPlantilla('f', $('save-fem'));
+    $('btn-mas').onclick = () => {
+      const orden = ['informe', 'taller', 'documento'];
+      modo = orden[(orden.indexOf(modo) + 1) % orden.length];
+      if (modo === 'taller') lupaOn = false;
+      render();
+    };
+    $('doc-m').onclick = () => cargarDocumento('m');
+    $('doc-f').onclick = () => cargarDocumento('f');
+    $('informe').oninput = alEscribirInforme;
+    $('panel-cerrar').onclick = cerrarPanel;
+    $('velo').onclick = cerrarPanel;
+    $('archivo').onchange = e => {
+      if (e.target.files[0]) abrirArchivo(e.target.files[0]);
+      e.target.value = '';
+    };
+    window.addEventListener('pagehide', guardarTodo);
+  }
+
+  init();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
+</body>
+</html>
